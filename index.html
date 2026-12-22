@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Huishouden</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#24364b;--blue:#17607d;--door:#ff7a59;--line:#e3eaf0;--ok:#3a9d6e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.45 Nunito,system-ui,sans-serif;background:#fff;color:var(--ink);max-width:480px;margin:auto;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+h1,h2{font-family:'Baloo 2',system-ui,sans-serif;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--door);outline-offset:2px}
+header{padding:calc(14px + env(safe-area-inset-top)) 20px 0;text-align:center}
+#huis{width:100%;max-height:240px;display:block}
+.vuil{opacity:0;transition:opacity .6s}
+.vuil.aan{opacity:1}
+#status{font-size:1.35rem;margin-top:6px}
+#welke{margin-bottom:10px;opacity:.7}
+nav{display:flex;gap:4px;padding:8px 10px;position:sticky;top:0;background:#fff;border-bottom:2px solid var(--line);z-index:2}
+nav button{flex:1;border-radius:14px;padding:6px 0;font-weight:700}
+nav small{display:block;font-weight:400;font-size:.75rem}
+nav .sel{background:var(--blue);color:#fff}
+nav .nu{box-shadow:inset 0 0 0 2px var(--door)}
+ul{list-style:none;padding:4px 16px}
+li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.vink{flex:none;width:36px;height:36px;border-radius:50%;border:3px solid var(--blue);font-weight:800;color:#fff}
+li.laat{background:#ffe0dd;border-radius:14px;padding-inline:10px;border-color:#fff}
+.laat .sub{color:#b3261e;opacity:1;font-weight:700}
+li.kop{font-weight:700;font-size:1.1rem;border:0;padding:22px 0 6px}
+.klaar .vink{background:var(--ok);border-color:var(--ok)}
+.klaar .naam{text-decoration:line-through;opacity:.5}
+.info{flex:1;text-align:left;min-width:0;overflow-wrap:anywhere}
+.naam{font-weight:700;font-size:1.05rem;display:block}
+.sub{font-size:.85rem;opacity:.7;display:block}
+.note{font-size:.9rem;display:block;background:#fff6d6;border-radius:8px;padding:2px 8px;margin-top:4px}
+.leeg{display:block;text-align:center;border:0;padding:30px}
+.plus{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--door);color:#fff;font-weight:700;padding:14px 28px;border-radius:30px;box-shadow:0 6px 18px #ff7a5966;white-space:nowrap}
+dialog{width:min(92vw,420px);margin:auto;border:0;border-radius:22px;padding:20px;color:var(--ink)}
+dialog::backdrop{background:#24364b88}
+label{display:block;font-weight:700;margin-top:10px}
+dialog input,dialog select,textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff;font-weight:400}
+.rij{display:flex;gap:8px;margin-top:16px}
+.rij button{flex:1;padding:12px;border-radius:14px;background:var(--line);font-weight:700}
+.rij .hoofd{background:var(--blue);color:#fff}
+#inlog{padding:20px;text-align:center}
+#inlog button{background:var(--blue);color:#fff;padding:14px 26px;border-radius:30px;font-weight:700;margin-top:12px}
+#fout{color:#b3261e;margin:8px 20px;text-align:center}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<svg id="huis" viewBox="0 0 320 220" role="img" aria-label="Huishouden">
+  <circle cx="276" cy="36" r="20" fill="#ffd45c"/>
+  <path d="M0 196Q160 172 320 196V220H0Z" fill="#bfe3b4"/>
+  <rect x="214" y="46" width="22" height="46" fill="#b5523b"/>
+  <rect x="70" y="96" width="180" height="96" fill="#fdf8ee" stroke="#24364b" stroke-width="3"/>
+  <path d="M54 102L160 30L266 102Z" fill="#17607d" stroke="#24364b" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="#bfe6f5" stroke="#24364b" stroke-width="3"><rect x="86" y="118" width="40" height="34" rx="4"/><rect x="194" y="118" width="40" height="34" rx="4"/></g>
+  <path d="M106 118v34M86 135h40M214 118v34M194 135h40" stroke="#24364b" stroke-width="2"/>
+  <rect x="142" y="136" width="36" height="56" rx="18" fill="#ff7a59" stroke="#24364b" stroke-width="3"/>
+  <circle cx="170" cy="166" r="3" fill="#24364b"/>
+  <g class="vuil" data-v="0" font-size="20"><text x="30" y="70">✨</text><text x="236" y="90">✨</text><text x="96" y="88">✨</text><text x="40" y="190">🌷</text><text x="262" y="192">🌷</text></g>
+  <g class="vuil" data-v="1" fill="#8a6a45" opacity=".8"><ellipse cx="92" cy="176" rx="14" ry="8"/><circle cx="110" cy="184" r="4"/><ellipse cx="228" cy="108" rx="9" ry="6"/><text x="122" y="206" font-size="18">🧦</text></g>
+  <g class="vuil" data-v="2"><path d="M70 96h34M70 96v34M70 96l28 28M84 96q0 14-14 14M96 96q-2 24-26 26" stroke="#8b939c" fill="none"/><text x="34" y="200" font-size="30">🗑️</text><path d="M88 122l18 16-6 14" stroke="#24364b" stroke-width="2" fill="none"/></g>
+  <g class="vuil" data-v="3"><text x="252" y="196" font-size="34">🛍️</text><text x="190" y="206" font-size="22">🍌</text><ellipse cx="212" cy="174" rx="22" ry="13" fill="#6f7d3c" opacity=".75"/><ellipse cx="160" cy="70" rx="24" ry="12" fill="#5b4a33" opacity=".7"/></g>
+  <g class="vuil" data-v="4" font-size="22"><text x="54" y="66">🪰</text><text x="232" y="62">🪰</text><text x="182" y="108">🪰</text><text x="66" y="212">🐀</text><path d="M204 44q-14-14 2-22t0-20M50 180q-12-12 0-22t0-20M272 172q14-14 0-24t2-22" stroke="#8a9a3b" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+</svg>
+<h1 id="status">Huishouden</h1>
+<p id="welke"></p>
+</header>
+<p id="fout" role="alert"></p>
+<div id="inlog" hidden><p>Log in om jullie taken te zien.</p><button id="google">Inloggen met Google</button></div>
+<main id="app" hidden>
+  <nav id="dagen"></nav>
+  <ul id="lijst"></ul>
+  <button class="plus" id="nieuw">+ Taak toevoegen</button>
+</main>
+
+<dialog id="venster">
+  <h2 id="vtitel"></h2>
+  <label>Taak<input id="fNaam" maxlength="80"></label>
+  <label>Hoe vaak<select id="fWeek"><option value="elke">Elke week</option><option value="even">Even weken</option><option value="oneven">Oneven weken</option><option value="een">Eenmalig (deze week)</option></select></label>
+  <label>Dag<select id="fDag"></select></label>
+  <label>Tijd (mag leeg)<input id="fTijd" type="time"></label>
+  <label>Opmerking<textarea id="fNote" rows="3" maxlength="300"></textarea></label>
+  <div class="rij"><button id="weg">Verwijderen</button><button id="sluit">Annuleren</button><button class="hoofd" id="bewaar">Opslaan</button></div>
+</dialog>
+
+<script type="module">
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyAju_edRLHKE09bGXsNVkNq7Zc-uGXZCWw",
+  authDomain: "huishouden-f9a24.firebaseapp.com",
+  projectId: "huishouden-f9a24",
+  storageBucket: "huishouden-f9a24.firebasestorage.app",
+  messagingSenderId: "888787970691",
+  appId: "1:888787970691:web:e44a468b39b8e2480349b6"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+// "auto" kiest Realtime Database als er een databaseURL in je config staat, anders Firestore.
+const DATABASE = "auto";   // of "realtime" of "firestore"
+// ▲▲▲ verder hoef je niets te veranderen ▲▲▲
+
+const DAGEN = ["Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag","Zaterdag","Zondag"];
+const $ = id => document.getElementById(id);
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const datumVan = i => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() - (d.getDay()+6)%7 + i); return d; };
+const weeknr = d => { const t = new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7)); return Math.ceil(((t - Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7); };
+const vandaag = () => (new Date().getDay()+6)%7;
+
+// Jullie schema uit Excel
+const START = [[0,"","Vuilnis buitenzetten"],[0,"","Kleurwas"],[0,"","Boodschappen"],[0,"","Vaatwasser"],
+ [1,"","Handdoeken/ondergoed wassen"],[1,"","Vaatwasser uitruimen"],[1,"","Wc's"],
+ [2,"","Witte was"],[2,"","Stofzuigen"],[2,"","Dweilen","oneven"],
+ [3,"","Donkere was"],[3,"","Vaatwasser"],[3,"","Bedden verschonen"],[4,"","Bedden was"]];
+
+let taken = {}, dag = vandaag(), open = null, db, wie = "";
+
+function takenOp(i){
+  const d = datumVan(i), datum = iso(d), nu = iso(new Date()), even = weeknr(d)%2===0;
+  return Object.entries(taken).filter(([,t]) => {
+    if (t.week === "een") // niet gedaan? dan schuift hij door naar vandaag
+      return t.klaar ? t.klaar === datum : (t.datum < nu ? datum === nu : t.datum === datum);
+    return t.dag === (i+7)%7 && (t.week === "elke" || (t.week === "even") === even);
+  }).sort((a,b) => (a[1].tijd||"99").localeCompare(b[1].tijd||"99"));
+}
+const isKlaar = (t,i) => t.klaar === iso(datumVan(i));
+
+const isTijd = v => /^\d{1,2}:\d{2}$/.test(v || "");
+function isLaat(t,i){
+  if (isKlaar(t,i)) return false;
+  if (t.week === "een" && t.datum < iso(datumVan(i))) return true; // doorgeschoven
+  if (!isTijd(t.tijd)) return false;
+  const moment = datumVan(i); const [u,m] = t.tijd.split(":"); moment.setHours(+u,+m,0,0);
+  return moment < new Date();
+}
+
+function el(tag, klas, tekst){ const e = document.createElement(tag); if(klas) e.className = klas; if(tekst) e.textContent = tekst; return e; }
+
+// open taken van de afgelopen 6 dagen (ook over de weekgrens)
+function achterstand(){
+  const uit = [];
+  for (let i = vandaag()-6; i < vandaag(); i++)
+    takenOp(i).forEach(([id,t]) => { if (t.week !== "een" && !isKlaar(t,i) && !(t.sinds > iso(datumVan(i)))) uit.push([id,t,i]); });
+  return uit;
+}
+
+function teken(){
+  $("dagen").replaceChildren(...DAGEN.map((n,i) => {
+    const b = el("button", (i===dag?"sel ":"")+(i===vandaag()?"nu":""), n.slice(0,2));
+    const rest = takenOp(i).filter(([,t]) => !isKlaar(t,i)).length;
+    b.append(el("small","", rest ? String(rest) : "✓"));
+    b.onclick = () => { dag = i; teken(); };
+    return b;
+  }));
+  const lijst = takenOp(dag), rest = lijst.filter(([,t]) => !isKlaar(t,dag)).length;
+  const oud = dag === vandaag() ? achterstand() : [];
+  const niveau = Math.min(rest + oud.length, 4);
+  document.querySelectorAll(".vuil").forEach(g => { const v = +g.dataset.v; g.classList.toggle("aan", v ? v <= niveau : !niveau); });
+  $("status").textContent = ["Het huis blinkt!","Een klein vlekje","Het wordt rommelig","Oei, wat een troep","Tijd om op te ruimen"][niveau];
+  $("welke").textContent = (dag===vandaag() ? "Vandaag, " : "") + DAGEN[dag].toLowerCase() + " " + datumVan(dag).toLocaleDateString("nl-NL",{day:"numeric",month:"long"});
+  $("lijst").replaceChildren(...lijst.map(([id,t]) => rij(id,t,dag)));
+  if (oud.length) $("lijst").append(el("li","kop","Blijven liggen"), ...oud.map(([id,t,i]) => rij(id,t,i,true)));
+  if (!lijst.length && !oud.length) $("lijst").append(el("li","leeg","Niets te doen. Lekker op de bank!"));
+}
+
+function rij(id,t,i,liggen){
+    const li = el("li", isKlaar(t,i) ? "klaar" : isLaat(t,i) || liggen ? "laat" : "");
+    const vink = el("button","vink", isKlaar(t,i) ? "✓" : "");
+    vink.setAttribute("aria-label", (isKlaar(t,i)?"Weer openzetten: ":"Afvinken: ")+t.naam);
+    vink.onclick = () => { const af = !isKlaar(t,i); bewaar(id, {...t, klaar: af ? iso(datumVan(i)) : "", door: af ? wie : ""}); };
+    const info = el("button","info");
+    const sub = [liggen ? "van " + DAGEN[(i+7)%7].toLowerCase() : "", isTijd(t.tijd) ? t.tijd : "", !liggen && isLaat(t,i) ? "te laat" : "", {even:"even week",oneven:"oneven week",een:"eenmalig"}[t.week], isKlaar(t,i) && t.door ? "gedaan door "+t.door : ""].filter(Boolean).join(", ");
+    info.append(el("span","naam",t.naam));
+    if (sub) info.append(el("span","sub",sub));
+    if (t.note) info.append(el("span","note",t.note));
+    info.onclick = () => bewerk(id);
+    li.append(vink, info);
+    return li;
+}
+
+function bewerk(id){
+  open = id;
+  const t = taken[id] || {naam:"",week:"elke",dag,tijd:"",note:""};
+  $("vtitel").textContent = id ? "Taak aanpassen" : "Nieuwe taak";
+  $("fNaam").value = t.naam; $("fWeek").value = t.week; $("fDag").value = t.dag; $("fTijd").value = t.tijd; $("fNote").value = t.note || "";
+  $("weg").hidden = !id; $("weg").textContent = "Verwijderen";
+  $("venster").showModal();
+}
+$("fDag").append(...DAGEN.map((n,i) => new Option(n,i)));
+$("nieuw").onclick = () => bewerk(null);
+$("sluit").onclick = () => $("venster").close();
+$("bewaar").onclick = () => {
+  const naam = $("fNaam").value.trim();
+  if (!naam) return $("fNaam").focus();
+  const i = +$("fDag").value;
+  bewaar(open || "t"+Date.now()+Math.random().toString(36).slice(2,6), {
+    klaar:"", door:"", ...(open ? taken[open] : {sinds: iso(new Date())}), naam, dag:i, week:$("fWeek").value,
+    datum: iso(datumVan(i)), tijd: $("fTijd").value.trim(), note: $("fNote").value.trim() });
+  $("venster").close();
+};
+$("weg").onclick = () => {
+  if ($("weg").textContent !== "Zeker weten?") return $("weg").textContent = "Zeker weten?";
+  verwijder(open); $("venster").close();
+};
+
+// ---------- opslag ----------
+let bewaar = (id,t) => { taken[id] = t; teken(); };
+let verwijder = id => { delete taken[id]; teken(); };
+const startData = () => Object.fromEntries(START.map(([d,tijd,naam,week="elke"],i) =>
+  ["s"+String(i).padStart(2,"0"), {dag:d,tijd,naam,week,note:"",klaar:"",door:"",datum:""}]));
+const meld = e => { $("fout").textContent = /permission/i.test(e.code || e.message)
+  ? "Geen toegang. Controleer de database-regels en met welk account je bent ingelogd."
+  : "Er ging iets mis: " + (e.code || e.message); };
+
+async function start(){
+  if (firebaseConfig.apiKey === "PLAK_HIER") {
+    $("fout").textContent = "Voorbeeldmodus: plak je Firebase-config in dit bestand om echt op te slaan.";
+    taken = startData(); $("app").hidden = false; return teken();
+  }
+  const V = "https://www.gstatic.com/firebasejs/10.14.1/firebase-";
+  const [{initializeApp}, A] = await Promise.all([import(V+"app.js"), import(V+"auth.js")]);
+  const fb = initializeApp(firebaseConfig), auth = A.getAuth(fb);
+  const soort = DATABASE !== "auto" ? DATABASE : firebaseConfig.databaseURL ? "realtime" : "firestore";
+  let luister;
+
+  if (soort === "realtime") {
+    const R = await import(V+"database.js"); db = R.getDatabase(fb);
+    const pad = p => R.ref(db, "taken"+p);
+    bewaar = (id,t) => R.set(pad("/"+id), t).catch(meld);
+    verwijder = id => R.remove(pad("/"+id)).catch(meld);
+    luister = cb => R.onValue(pad(""), s => {
+      const data = s.val() || {};
+      if (!data._seed) R.update(pad(""), {...startData(), _seed:{v:1}}).catch(meld);
+      cb(data);
+    }, meld);
+  } else {
+    const F = await import(V+"firestore.js"); db = F.getFirestore(fb);
+    bewaar = (id,t) => F.setDoc(F.doc(db,"taken",id), t).catch(meld);
+    verwijder = id => F.deleteDoc(F.doc(db,"taken",id)).catch(meld);
+    luister = cb => F.onSnapshot(F.collection(db,"taken"), s => {
+      const data = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
+      if (!data._seed && !s.metadata.fromCache) {
+        const b = F.writeBatch(db);
+        Object.entries({...startData(), _seed:{v:1}}).forEach(([id,t]) => b.set(F.doc(db,"taken",id), t));
+        b.commit().catch(meld);
+      }
+      cb(data);
+    }, meld);
+  }
+
+  $("google").onclick = () => A.signInWithPopup(auth, new A.GoogleAuthProvider()).catch(meld);
+  let stop;
+  A.onAuthStateChanged(auth, user => {
+    stop?.(); $("fout").textContent = "";
+    $("inlog").hidden = !!user; $("app").hidden = !user;
+    if (!user) return;
+    wie = (user.displayName || "").split(" ")[0];
+    stop = luister(data => { if (data._seed?.v === 1) { // eenmalig: oude vaste tijden uit de database halen
+      Object.entries(data).forEach(([id,t]) => { if (id[0] === "s" && (t.tijd === "Middag" || (id === "s00" && t.tijd === "06:45"))) bewaar(id, {...t, tijd:""}); });
+      bewaar("_seed", {v:2});
+    }
+    delete data._seed; taken = data; teken(); });
+  });
+}
+start().catch(meld);
+setInterval(() => { if (!document.hidden) teken(); }, 60000);
+const naarVandaag = () => { if (!document.hidden && !$("venster").open) { dag = vandaag(); teken(); } };
+document.addEventListener("visibilitychange", naarVandaag);
+window.addEventListener("pageshow", naarVandaag);
+</script>
+</body>
+</html>
