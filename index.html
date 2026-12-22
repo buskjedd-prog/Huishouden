@@ -35,6 +35,7 @@ li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px sol
 li.laat{background:#ffe0dd;border-radius:14px;padding-inline:10px;border-color:#fff}
 .laat .sub{color:#b3261e;opacity:1;font-weight:700}
 li.kop{font-weight:700;font-size:1.1rem;border:0;padding:22px 0 6px}
+#bel{display:block;margin:10px auto 0;padding:8px 18px;border:2px solid var(--blue);border-radius:20px;font-weight:700}
 .klaar .vink{background:var(--ok);border-color:var(--ok)}
 .klaar .naam{text-decoration:line-through;opacity:.5}
 .info{flex:1;text-align:left;min-width:0;overflow-wrap:anywhere}
@@ -82,6 +83,7 @@ dialog input,dialog select,textarea{width:100%;border:2px solid var(--line);bord
 <div id="inlog" hidden><p>Log in om jullie taken te zien.</p><button id="google">Inloggen met Google</button></div>
 <main id="app" hidden>
   <nav id="dagen"></nav>
+  <button id="bel" hidden>🔔 Meldingen aanzetten</button>
   <ul id="lijst"></ul>
   <button class="plus" id="nieuw">+ Taak toevoegen</button>
 </main>
@@ -97,12 +99,7 @@ dialog input,dialog select,textarea{width:100%;border:2px solid var(--line);bord
 </dialog>
 
 <script type="module">
-// Import the functions you need from the SDKs you need
-
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
+// ▼▼▼ PLAK HIER JOUW CONFIG (vervang het hele blok tussen { en }) ▼▼▼
 const firebaseConfig = {
   apiKey: "AIzaSyAju_edRLHKE09bGXsNVkNq7Zc-uGXZCWw",
   authDomain: "huishouden-f9a24.firebaseapp.com",
@@ -111,9 +108,6 @@ const firebaseConfig = {
   messagingSenderId: "888787970691",
   appId: "1:888787970691:web:e44a468b39b8e2480349b6"
 };
-
-// Initialize Firebase
-
 // "auto" kiest Realtime Database als er een databaseURL in je config staat, anders Firestore.
 const DATABASE = "auto";   // of "realtime" of "firestore"
 // ▲▲▲ verder hoef je niets te veranderen ▲▲▲
@@ -239,7 +233,7 @@ async function start(){
   const [{initializeApp}, A] = await Promise.all([import(V+"app.js"), import(V+"auth.js")]);
   const fb = initializeApp(firebaseConfig), auth = A.getAuth(fb);
   const soort = DATABASE !== "auto" ? DATABASE : firebaseConfig.databaseURL ? "realtime" : "firestore";
-  let luister;
+  let luister, abonneer;
 
   if (soort === "realtime") {
     const R = await import(V+"database.js"); db = R.getDatabase(fb);
@@ -255,6 +249,7 @@ async function start(){
     const F = await import(V+"firestore.js"); db = F.getFirestore(fb);
     bewaar = (id,t) => F.setDoc(F.doc(db,"taken",id), t).catch(meld);
     verwijder = id => F.deleteDoc(F.doc(db,"taken",id)).catch(meld);
+    abonneer = (id,sub) => F.setDoc(F.doc(db,"abonnementen",id), sub);
     luister = cb => F.onSnapshot(F.collection(db,"taken"), s => {
       const data = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
       if (!data._seed && !s.metadata.fromCache) {
@@ -267,12 +262,23 @@ async function start(){
   }
 
   $("google").onclick = () => A.signInWithPopup(auth, new A.GoogleAuthProvider()).catch(meld);
+  async function meldingen(){
+    const reg = await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:"BBJZY1MiXUK_fC9hy9CojOcH7A5eB442ryrjaVCUdzsazVyhVtxWUDmyC-gK3jKeGFRndCH125TSj1NHOMxuXgU"});
+    const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sub.endpoint));
+    await abonneer([...new Uint8Array(hash)].map(x => x.toString(16).padStart(2,"0")).join(""), sub.toJSON());
+    $("bel").hidden = true;
+  }
+  const kanMelden = abonneer && "Notification" in window && "PushManager" in window;
+  $("bel").onclick = async () => { if (await Notification.requestPermission() === "granted") meldingen().catch(meld); };
   let stop;
   A.onAuthStateChanged(auth, user => {
     stop?.(); $("fout").textContent = "";
     $("inlog").hidden = !!user; $("app").hidden = !user;
     if (!user) return;
     wie = (user.displayName || "").split(" ")[0];
+    if (kanMelden) { $("bel").hidden = false; if (Notification.permission === "granted") meldingen().catch(meld); }
     stop = luister(data => { if (data._seed?.v === 1) { // eenmalig: oude vaste tijden uit de database halen
       Object.entries(data).forEach(([id,t]) => { if (id[0] === "s" && (t.tijd === "Middag" || (id === "s00" && t.tijd === "06:45"))) bewaar(id, {...t, tijd:""}); });
       bewaar("_seed", {v:2});
