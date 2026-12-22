@@ -98,7 +98,7 @@ dialog input,dialog select,textarea{width:100%;border:2px solid var(--line);bord
 
 <script type="module">
 // Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
+
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -113,7 +113,7 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-const app = initializeApp(firebaseConfig);
+
 // "auto" kiest Realtime Database als er een databaseURL in je config staat, anders Firestore.
 const DATABASE = "auto";   // of "realtime" of "firestore"
 // ▲▲▲ verder hoef je niets te veranderen ▲▲▲
